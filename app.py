@@ -1,12 +1,12 @@
-import os
-import sqlite3
 from datetime import date
 
 from flask import (Flask, render_template, request, redirect, url_for,
-                   make_response, g, jsonify, session)
+                   make_response, jsonify, session)
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import config
 from admin import registrar_admin
+from db import get_db, cerrar_db, init_db, ErrorIntegridad, DATABASE
 from identidad import identidad, verificado_requerido
 
 app = Flask(__name__)
@@ -14,12 +14,16 @@ app.secret_key = config.SECRET_KEY
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    PERMANENT_SESSION_LIFETIME=60 * 60 * 2,  # sesiones de 2 horas
+    SESSION_COOKIE_SECURE=config.PRODUCCION,   # solo HTTPS en producción
+    PERMANENT_SESSION_LIFETIME=60 * 60 * 2,    # sesiones de 2 horas
 )
+app.teardown_appcontext(cerrar_db)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "evaluaciones.db")
-SCHEMA = os.path.join(BASE_DIR, "schema.sql")
+if config.PRODUCCION:
+    # Render pone un intermediario delante: sin esto todos los alumnos
+    # parecerían tener la misma IP.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 COOKIE_DURACION = 60 * 60 * 24 * 180  # 180 días
 
 CARRERAS = {
@@ -48,27 +52,6 @@ PREGUNTAS = {
 ABIERTAS = ["pa1", "pa2", "pa3", "pa4", "pa5"]
 
 
-# ---------- Base de datos ----------
-def get_db():
-    if "db" not in g:
-        g.db = sqlite3.connect(DATABASE)
-        g.db.row_factory = sqlite3.Row
-    return g.db
-
-
-@app.teardown_appcontext
-def cerrar_db(error=None):
-    db = g.pop("db", None)
-    if db is not None:
-        db.close()
-
-
-def init_db():
-    with sqlite3.connect(DATABASE) as db:
-        with open(SCHEMA, encoding="utf-8") as f:
-            db.executescript(f.read())
-
-
 # ---------- Utilidades ----------
 def mensaje(titulo, texto, codigo=200, exito=False):
     return render_template("mensaje.html", titulo=titulo, texto=texto,
@@ -80,6 +63,9 @@ def cookie_nombre(profesor_id):
 
 
 def buscar_profesor(profesor_id, semestre, carrera):
+    # PostgreSQL es más estricto que SQLite: un id que no sea número daría error
+    if not str(profesor_id).isdigit():
+        return None
     return get_db().execute(
         "SELECT id, nombre FROM profesores "
         "WHERE id = ? AND semestre = ? AND carrera = ?",
@@ -93,7 +79,6 @@ def index():
     if not session.get("huella"):
         return render_template("load.html")
     return render_template("index.html")
-
 
 
 @app.route("/api/profesores")
@@ -181,14 +166,15 @@ def enviar():
             f"INSERT INTO evaluaciones ({', '.join(columnas)}) VALUES ({marcadores})",
             valores)
         db.commit()
-    except sqlite3.IntegrityError:
+    except ErrorIntegridad:
         db.rollback()
         return mensaje("Ya contestaste",
                        "Ya evaluaste a este profesor.", 403)
 
     resp = make_response(redirect(url_for("gracias")))
     resp.set_cookie(cookie_nombre(profesor["id"]), "1",
-                    max_age=COOKIE_DURACION, httponly=True, samesite="Lax")
+                    max_age=COOKIE_DURACION, httponly=True, samesite="Lax",
+                    secure=config.PRODUCCION)
     return resp
 
 
@@ -206,5 +192,5 @@ app.register_blueprint(identidad)
 init_db()
 
 if __name__ == "__main__":
+    # Solo para tu computadora. En Render lo ejecuta gunicorn.
     app.run(host="0.0.0.0", debug=False)
-    

@@ -2,6 +2,7 @@ import csv
 import io
 import secrets
 import time
+import os
 from datetime import datetime
 from functools import wraps
 
@@ -359,5 +360,10 @@ def exportar():
 @admin.route("/respaldo")
 @login_required
 def respaldo():
+    if not os.path.exists(_db_path):
+        flash("El respaldo de archivo solo existe en SQLite. "
+              "En producción usa el CSV y los respaldos de PostgreSQL.", "error")
+        return redirect(url_for("admin.panel"))
+
     nombre = "respaldo_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".db"
-    return send_file(_db_path, as_attachment=True, download_name=nombre) 
+    return send_file(_db_path, as_attachment=True, download_name=nombre)

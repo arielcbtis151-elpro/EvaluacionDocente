@@ -53,9 +53,51 @@ def limitar(clave, maximo, ventana):
 
 
 def enviar_codigo(destino, codigo):
-    if not getattr(config, "SMTP_HOST", ""):
-        print(f"[MODO PRUEBA] Código de verificación: {codigo}")
-        return True
+    asunto = "Tu código de verificación · Evaluación docente"
+    texto = (f"Tu código es: {codigo}\n\n"
+             "Vence en 10 minutos. Si no lo solicitaste, ignora este mensaje.")
+
+    # Opción 1: API por HTTPS (ejemplo con Brevo; si usas otro proveedor,
+    # cambia la URL y el formato según su documentación)
+    if getattr(config, "BREVO_API_KEY", ""):
+        cuerpo = json.dumps({
+            "sender": {"name": "Evaluación docente", "email": config.MAIL_REMITENTE},
+            "to": [{"email": destino}],
+            "subject": asunto,
+            "textContent": texto,
+        }).encode()
+        peticion = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email", data=cuerpo,
+            headers={"api-key": config.BREVO_API_KEY,
+                     "content-type": "application/json",
+                     "accept": "application/json"})
+        try:
+            with urllib.request.urlopen(peticion, timeout=15) as r:
+                return 200 <= r.status < 300
+        except Exception as error:
+            print("Error al enviar correo (API):", error)
+            return False
+
+    # Opción 2: SMTP (planes de paga o tu computadora)
+    if getattr(config, "SMTP_HOST", ""):
+        msg = EmailMessage()
+        msg["Subject"] = asunto
+        msg["From"] = config.SMTP_FROM
+        msg["To"] = destino
+        msg.set_content(texto)
+        try:
+            with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=15) as s:
+                s.starttls()
+                s.login(config.SMTP_USER, config.SMTP_PASS)
+                s.send_message(msg)
+            return True
+        except Exception as error:
+            print("Error al enviar correo (SMTP):", error)
+            return False
+
+    # Modo prueba
+    print(f"[MODO PRUEBA] Código de verificación: {codigo}")
+    return True
 
     msg = EmailMessage()
     msg["Subject"] = "Tu código de verificación · Evaluación docente"
@@ -96,7 +138,7 @@ def correo():
                if getattr(config, "DOMINIO_PERMITIDO", "") else "") + "."), 400
 
     h = huella(c)
-    if not (limitar("ip:" + str(request.remote_addr), 8, 3600)
+    if not (limitar("ip:" + str(request.remote_addr), 300, 3600)
             and limitar("mail:" + h, 3, 3600)):
         return render_template(
             "load.html",
