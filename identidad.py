@@ -4,6 +4,9 @@ import re
 import secrets
 import smtplib
 import time
+import json
+import os
+import urllib.request
 from email.message import EmailMessage
 from functools import wraps
 
@@ -52,33 +55,42 @@ def limitar(clave, maximo, ventana):
     return True
 
 
-def enviar_codigo(destino, codigo):
-    asunto = "Tu código de verificación · Evaluación docente"
-    texto = (f"Tu código es: {codigo}\n\n"
-             "Vence en 10 minutos. Si no lo solicitaste, ignora este mensaje.")
-
-    # Opción 1: API por HTTPS (ejemplo con Brevo; si usas otro proveedor,
-    # cambia la URL y el formato según su documentación)
-    if getattr(config, "BREVO_API_KEY", ""):
-        cuerpo = json.dumps({
-            "sender": {"name": "Evaluación docente", "email": config.MAIL_REMITENTE},
-            "to": [{"email": destino}],
+def enviar_correo(destino, asunto, texto, codigo=""):
+    # 1) Opción recomendada para Render (API HTTP, gratis y sin bloqueo de puertos)
+    api_key = os.environ.get("RESEND_API_KEY") or getattr(config, "RESEND_API_KEY", "")
+    if api_key:
+        remitente = (
+            os.environ.get("EMAIL_FROM")
+            or getattr(config, "EMAIL_FROM", "")
+            or "onboarding@resend.dev"
+        )
+        payload = json.dumps({
+            "from": remitente,
+            "to": [destino],
             "subject": asunto,
-            "textContent": texto,
-        }).encode()
-        peticion = urllib.request.Request(
-            "https://api.brevo.com/v3/smtp/email", data=cuerpo,
-            headers={"api-key": config.BREVO_API_KEY,
-                     "content-type": "application/json",
-                     "accept": "application/json"})
+            "text": texto,
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
         try:
-            with urllib.request.urlopen(peticion, timeout=15) as r:
-                return 200 <= r.status < 300
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status in (200, 201):
+                    return True
+                print("Error al enviar correo (Resend):", resp.status, resp.read())
+                return False
         except Exception as error:
-            print("Error al enviar correo (API):", error)
+            print("Error al enviar correo (Resend):", error)
             return False
 
-    # Opción 2: SMTP (planes de paga o tu computadora)
+    # 2) Opción SMTP (solo para tu computadora local)
     if getattr(config, "SMTP_HOST", ""):
         msg = EmailMessage()
         msg["Subject"] = asunto
@@ -95,27 +107,9 @@ def enviar_codigo(destino, codigo):
             print("Error al enviar correo (SMTP):", error)
             return False
 
-    # Modo prueba
+    # 3) Modo prueba (si no hay ninguna credencial configurada)
     print(f"[MODO PRUEBA] Código de verificación: {codigo}")
     return True
-
-    msg = EmailMessage()
-    msg["Subject"] = "Tu código de verificación · Evaluación docente"
-    msg["From"] = config.SMTP_FROM
-    msg["To"] = destino
-    msg.set_content(
-        f"Tu código es: {codigo}\n\n"
-        "Vence en 10 minutos. Si no lo solicitaste, ignora este mensaje."
-    )
-    try:
-        with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=15) as s:
-            s.starttls()
-            s.login(config.SMTP_USER, config.SMTP_PASS)
-            s.send_message(msg)
-        return True
-    except Exception as error:
-        print("Error al enviar correo:", error)
-        return False
 
 
 def verificado_requerido(vista):
