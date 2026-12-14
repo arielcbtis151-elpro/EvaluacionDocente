@@ -56,27 +56,25 @@ def limitar(clave, maximo, ventana):
 
 
 def enviar_correo(destino, asunto, texto, codigo=""):
-    # 1) Opción recomendada para Render (API HTTP, gratis y sin bloqueo de puertos)
-    api_key = os.environ.get("RESEND_API_KEY") or getattr(config, "RESEND_API_KEY", "")
+    # 1) Brevo API HTTP (recomendado para Render)
+    api_key = os.environ.get("BREVO_API_KEY")
     if api_key:
-        remitente = (
-            os.environ.get("EMAIL_FROM")
-            or getattr(config, "EMAIL_FROM", "")
-            or "onboarding@resend.dev"
-        )
+        sender_email = os.environ.get("BREVO_SENDER_EMAIL", "")
+        sender_name = os.environ.get("BREVO_SENDER_NAME", "Evaluación docente")
         payload = json.dumps({
-            "from": remitente,
-            "to": [destino],
+            "sender": {"name": sender_name, "email": sender_email},
+            "to": [{"email": destino}],
             "subject": asunto,
-            "text": texto,
+            "textContent": texto,
         }).encode("utf-8")
 
         req = urllib.request.Request(
-            "https://api.resend.com/emails",
+            "https://api.brevo.com/v3/smtp/email",
             data=payload,
             headers={
-                "Authorization": f"Bearer {api_key}",
+                "api-key": api_key,
                 "Content-Type": "application/json",
+                "Accept": "application/json",
             },
             method="POST",
         )
@@ -84,30 +82,18 @@ def enviar_correo(destino, asunto, texto, codigo=""):
             with urllib.request.urlopen(req, timeout=15) as resp:
                 if resp.status in (200, 201):
                     return True
-                print("Error al enviar correo (Resend):", resp.status, resp.read())
+                print("Error al enviar correo (Brevo):", resp.status, resp.read())
                 return False
         except Exception as error:
-            print("Error al enviar correo (Resend):", error)
+            print("Error al enviar correo (Brevo):", error)
             return False
 
-    # 2) Opción SMTP (solo para tu computadora local)
+    # 2) SMTP local (solo tu computadora)
     if getattr(config, "SMTP_HOST", ""):
-        msg = EmailMessage()
-        msg["Subject"] = asunto
-        msg["From"] = config.SMTP_FROM
-        msg["To"] = destino
-        msg.set_content(texto)
-        try:
-            with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=15) as s:
-                s.starttls()
-                s.login(config.SMTP_USER, config.SMTP_PASS)
-                s.send_message(msg)
-            return True
-        except Exception as error:
-            print("Error al enviar correo (SMTP):", error)
-            return False
+        # ... (deja tu código SMTP tal como está)
+        pass
 
-    # 3) Modo prueba (si no hay ninguna credencial configurada)
+    # 3) Modo prueba
     print(f"[MODO PRUEBA] Código de verificación: {codigo}")
     return True
 
