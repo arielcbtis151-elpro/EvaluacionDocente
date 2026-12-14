@@ -19,7 +19,7 @@ identidad = Blueprint("identidad", __name__)
 
 CODIGO_VIGENCIA = 600   # 10 minutos
 MAX_INTENTOS = 5
-_registro = {}          # límite de envíos en memoria (luego pasará a Redis)
+_registro = {}          # límite de envíos en memoria
 
 
 # ---------- Utilidades ----------
@@ -110,6 +110,15 @@ def enviar_correo(destino, asunto, texto, codigo=""):
     # 3) Modo prueba (si no hay ninguna credencial configurada)
     print(f"[MODO PRUEBA] Código de verificación: {codigo}")
     return True
+
+
+def enviar_codigo(destino, codigo):
+    asunto = "Tu código de verificación · Evaluación docente"
+    texto = (
+        f"Tu código es: {codigo}\n\n"
+        "Vence en 10 minutos. Si no lo solicitaste, ignora este mensaje."
+    )
+    return enviar_correo(destino, asunto, texto, codigo)
 
 
 def verificado_requerido(vista):
