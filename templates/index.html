@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evaluación docente · CBTIS 151</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilosseleccion.css') }}">
+</head>
+<body class="paso-1">
+
+    <form action="{{ url_for('form') }}" method="get">
+
+        <div class="datos">
+            <div class="campo">
+                <label for="semestre">Semestre</label>
+                <select name="semestre" id="semestre" required>
+                    <option value="">Selecciona un semestre</option>
+                    <option value="1ro">1ro</option>
+                    <option value="3ro">3ro</option>
+                    <option value="5to">5to</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="carrera">Carrera</label>
+                <select name="carrera" id="carrera" required disabled>
+                    <option value="">Primero elige un semestre</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="profesor">Profesor</label>
+                <select name="profesor" id="profesor" required disabled>
+                    <option value="">Primero elige una carrera</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="boton">Continuar</button>
+
+        <p style="text-align: center; margin-top: 1.25rem;">
+            <a href="{{ url_for('identidad.salir') }}">Usar otro correo</a>
+        </p>
+    </form>
+
+    <script>
+        // Carreras disponibles en cada semestre
+        const carrerasPorSemestre = {
+            "1ro": ["Arquitectura de Software", "Recursos Humanos", "Contabilidad", "Enfermeria", "Robotica y Automatizacion", "Inteligencia de negocios", "Programacion"],
+            "3ro": ["Programacion", "Contabilidad", "Enfermeria", "Robotica y Automatizacion", "Recursos Humanos"],
+            "5to": ["Programacion", "Mantenimiento", "Enfermeria", "Contabilidad", "Recursos Humanos"]
+        };
+
+        const selectSemestre = document.getElementById("semestre");
+        const selectCarrera = document.getElementById("carrera");
+        const selectProfesor = document.getElementById("profesor");
+
+        function reiniciarProfesor(texto) {
+            selectProfesor.innerHTML = '<option value="">' + texto + '</option>';
+            selectProfesor.disabled = true;
+        }
+
+        selectSemestre.addEventListener("change", function () {
+            const semestre = this.value;
+
+            reiniciarProfesor("Primero elige una carrera");
+            selectCarrera.innerHTML = "";
+
+            if (!semestre) {
+                selectCarrera.disabled = true;
+                selectCarrera.innerHTML = '<option value="">Primero elige un semestre</option>';
+                return;
+            }
+
+            const opcionInicial = document.createElement("option");
+            opcionInicial.value = "";
+            opcionInicial.textContent = "Selecciona una carrera";
+            selectCarrera.appendChild(opcionInicial);
+
+            carrerasPorSemestre[semestre].forEach(function (carrera) {
+                const opcion = document.createElement("option");
+                opcion.value = carrera;
+                opcion.textContent = carrera;
+                selectCarrera.appendChild(opcion);
+            });
+
+            selectCarrera.disabled = false;
+        });
+
+        selectCarrera.addEventListener("change", function () {
+            const semestre = selectSemestre.value;
+            const carrera = this.value;
+
+            if (!carrera) {
+                reiniciarProfesor("Primero elige una carrera");
+                return;
+            }
+
+            fetch("/api/profesores?semestre=" + encodeURIComponent(semestre) +
+                  "&carrera=" + encodeURIComponent(carrera))
+                .then(function (r) { return r.json(); })
+                .then(function (profesores) {
+                    if (profesores.length === 0) {
+                        reiniciarProfesor("No hay profesores registrados");
+                        return;
+                    }
+                    selectProfesor.innerHTML = '<option value="">Selecciona un profesor</option>';
+                    profesores.forEach(function (p) {
+                        const opcion = document.createElement("option");
+                        opcion.value = p.id;
+                        opcion.textContent = p.nombre;
+                        selectProfesor.appendChild(opcion);
+                    });
+                    selectProfesor.disabled = false;
+                })
+                .catch(function () {
+                    reiniciarProfesor("Error al cargar profesores");
+                });
+        });
+    </script>
+
+</body>
+</html>

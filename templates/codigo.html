@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estinicio.css') }}">
+    <title>Verificación · Evaluación docente</title>
+</head>
+<body>
+
+    <form method="post">
+        <h1>Revisa tu correo</h1>
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <label for="codigo">Escribe el código de 6 dígitos</label>
+        <input type="text" id="codigo" name="codigo" required
+               inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9]{6}" maxlength="6" autofocus>
+        <button type="submit">Verificar</button>
+
+        <p class="ayuda">¿No llegó? Revisa spam o <a href="{{ url_for('identidad.salir') }}">usa otro correo</a>.</p>
+    </form>
+
+</body>
+</html>

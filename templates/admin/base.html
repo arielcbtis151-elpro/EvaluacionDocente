@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block titulo %}Panel{% endblock %} · Admin CBTIS 151</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilosadmin.css') }}">
+</head>
+<body>
+{% if session.get('admin') %}
+<header class="barra">
+    <span class="marca">Administración · CBTIS 151</span>
+    <nav>
+        <a href="{{ url_for('admin.panel') }}">Resumen</a>
+        <a href="{{ url_for('admin.profesores') }}">Profesores</a>
+        <a href="{{ url_for('admin.evaluaciones') }}">Evaluaciones</a>
+    </nav>
+    <form method="post" action="{{ url_for('admin.logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-chico btn-claro">Salir</button>
+    </form>
+</header>
+{% endif %}
+
+<main class="contenedor">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, texto in mensajes %}
+            <div class="aviso aviso-{{ categoria }}">{{ texto }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,184 @@
+/* ==========================================================
+   Selección de semestre y carrera · CBTIS 151 (DGETI)
+   Coloca cbtis.png en la misma carpeta que este archivo.
+   ========================================================== */
+
+:root {
+  --guinda: #8e1b18;
+  --carmesi: #c4242a;
+  --rojo-brillante: #e3353a;
+  --vino: #4a1212;
+  --cobre: #e68a3e;
+  --dorado: #e5b85c;
+  --carbon: #1a1718;
+  --pizarra: #636569;
+  --plata: #aeb2b5;
+  --blanco: #ffffff;
+
+  --arena: #c9b48c;
+  --papel: #f6f4f3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--carbon);
+  background: var(--vino);
+}
+
+/* ---------- Tarjeta con banda roja y escudo ---------- */
+
+form {
+  width: 100%;
+  max-width: 480px;
+  padding: 0 1.75rem 2rem;
+  overflow: hidden;
+  background: var(--papel);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(74, 18, 18, 0.3);
+}
+
+form::before {
+  content: "";
+  display: block;
+  height: 9rem;
+  margin: 0 -1.75rem 2rem;
+  /* El círculo blanco detrás del escudo se dibuja con un degradado radial */
+  background:
+    url("../imagenes/cbtis.png") center / 6rem no-repeat,
+    radial-gradient(circle at center, var(--blanco) 0, var(--blanco) 4rem, transparent 4.1rem),
+    linear-gradient(110deg, var(--guinda) 0%, var(--carmesi) 100%);
+  border-bottom: 5px solid var(--dorado);
+}
+
+/* ---------- Campos ---------- */
+
+form p {
+  margin: 0 0 1.5rem;
+}
+
+form p:last-child {
+  margin-bottom: 0;
+}
+
+label {
+  display: block;
+  margin: 0 0 0.45rem;
+  padding-left: 0.85rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--vino);
+  border-left: 4px solid var(--cobre);
+}
+
+select {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 2.75rem 0.75rem 0.95rem;
+  font: inherit;
+  color: var(--carbon);
+  background-color: var(--blanco);
+  /* Flecha personalizada en guinda */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238e1b18' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  border: 1.5px solid var(--plata);
+  border-radius: 8px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+select:hover:not(:disabled) {
+  border-color: var(--carmesi);
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--carmesi);
+  box-shadow: 0 0 0 3px rgba(227, 53, 58, 0.25);
+}
+
+/* Segundo select bloqueado hasta elegir semestre */
+select:disabled {
+  color: var(--pizarra);
+  background-color: #ebe8e6;
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* Una vez elegida una opción real, el campo se marca en guinda */
+select:valid:not(:disabled) {
+  border-color: var(--guinda);
+}
+
+option {
+  color: var(--carbon);
+  background: var(--blanco);
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 480px) {
+  body {
+    padding: 1rem 0.5rem;
+    align-items: flex-start;
+  }
+
+  form {
+    padding: 0 1.1rem 1.5rem;
+  }
+
+  form::before {
+    margin: 0 -1.1rem 1.5rem;
+    height: 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+button,
+input[type="submit"] {
+  display: block;
+  margin: 2rem auto 0;
+  padding: 0.85rem 2.5rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--blanco);
+  background: linear-gradient(110deg, var(--guinda), var(--carmesi));
+  border: 2px solid var(--dorado);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+button:hover,
+input[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(142, 27, 24, 0.45);
+}
+
+button:focus-visible,
+input[type="submit"]:focus-visible {
+  outline: 3px solid var(--cobre);
+  outline-offset: 3px;
+}

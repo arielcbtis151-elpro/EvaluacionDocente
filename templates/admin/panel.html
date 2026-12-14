@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Resumen{% endblock %}
+{% block contenido %}
+<h1>Resumen</h1>
+
+<div class="cifras">
+    <div class="cifra"><strong>{{ total_eval }}</strong><span>Evaluaciones</span></div>
+    <div class="cifra"><strong>{{ total_prof }}</strong><span>Profesores</span></div>
+    <div class="cifra"><strong>{{ sin_eval }}</strong><span>Sin evaluaciones</span></div>
+</div>
+
+<div class="acciones">
+    <a class="btn btn-chico" href="{{ url_for('admin.exportar') }}">Exportar CSV</a>
+    <a class="btn btn-chico" href="{{ url_for('admin.respaldo') }}">Descargar respaldo</a>
+</div>
+
+<div class="tarjeta">
+    <h2>Evaluaciones por profesor</h2>
+    <div class="tabla-scroll">
+    <table>
+        <thead><tr><th>Profesor</th><th>Semestre</th><th>Carrera</th><th>Evaluaciones</th><th></th></tr></thead>
+        <tbody>
+        {% for f in filas %}
+            <tr>
+                <td>{{ f.nombre }}</td><td>{{ f.semestre }}</td><td>{{ f.carrera }}</td>
+                <td>{{ f.total }}</td>
+                <td><a href="{{ url_for('admin.resultados', pid=f.id) }}">Ver resultados</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

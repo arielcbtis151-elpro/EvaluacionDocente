@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>¡Gracias! · Evaluación docente · CBTIS 151</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilosgracias.css') }}">
+</head>
+<body>
+
+    <main class="tarjeta">
+        <div class="sello" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="3"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5"/>
+            </svg>
+        </div>
+
+        <h1>¡Gracias por tu evaluación!</h1>
+        <p class="texto">Tu opinión se envió de forma anónima y ayudará a mejorar la enseñanza.</p>
+
+        {% if profesor_nombre %}
+        <div class="profesor">
+            <span class="etiqueta">Profesor evaluado</span>
+            <span class="nombre">{{ profesor_nombre }}</span>
+            <span class="detalle">{{ semestre }} · {{ carrera }}</span>
+        </div>
+        {% endif %}
+
+        <a href="{{ url_for('index') }}" class="boton">Evaluar a otro profesor</a>
+    </main>
+
+</body>
+</html>

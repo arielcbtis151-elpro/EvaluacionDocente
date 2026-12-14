@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <title>Formulario</title>
+</head>
+<body>
+    <h1>Evaluacion docente</h1>
+    <div class="profesor-evaluado">
+    <div class="profesor-caja">
+        <span class="etiqueta">Profesor a evaluar</span>
+        <span class="nombre">{{ profesor_nombre }}</span>
+        <span class="detalle">{{ semestre }} · {{ carrera }}</span>
+    </div>
+</div>
+
+    <form id="miform" action="/enviar" method="post">
+        <input type="hidden" name="semestre" value="{{ semestre }}">
+        <input type="hidden" name="carrera" value="{{ carrera }}">
+        <input type="hidden" name="profesor_id" value="{{ profesor_id }}">
+
+        <p>1. ¿El profesor cumple con los horarios de inicio y término de la clase?</p>
+
+        <label>
+            <input type="radio" name="puntualidad" value="si" required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="puntualidad" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="puntualidad" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="puntualidad" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+
+         <p>2. ¿Domina y muestra preparación de la materia que imparte?</p>
+
+        <label>
+            <input type="radio" name="dominar" value="si"required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="dominar" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="dominar" value="cd"required>
+            Con dificultades
+        </label>
+        <br><br>
+
+         <p>3. ¿Fomenta la participación en clase?</p>
+
+        <label>
+            <input type="radio" name="part" value="si" required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="part" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="part" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="part" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+
+         <p>4. ¿Muestra respeto hacia los alumnos?</p>
+
+        <label>
+            <input type="radio" name="respeto" value="si"required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="respeto" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="respeto" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="respeto" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+
+         <p>5. ¿Explica los temas de forma clara y sencilla?</p>
+
+        <label>
+            <input type="radio" name="temas" value="si" required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="temas" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="temas" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="temas" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+
+         <p>6. ¿Esta disponible a resolver dudas dentro y fuera de clase?</p>
+
+        <label>
+            <input type="radio" name="dudas" value="si"required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="dudas" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="dudas" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="dudas" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+
+         <p>7.¿Mantiene el orden y un ambiente adecuado para aprender en el salon?</p>
+
+        <label>
+            <input type="radio" name="orden" value="si"required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="orden" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="orden" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="orden" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+       
+         <p>8. ¿Entrega calificaciones y da retroalimentaciones a tiempo?</p>
+
+        <label>
+            <input type="radio" name="cal" value="si"required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="cal" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="cal" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="cal" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+
+         <p>9. ¿Da a conocer los criterios de evaluación desde un inicio ?</p>
+
+        <label>
+            <input type="radio" name="evaluacion" value="si"required>
+            Si
+        </label>
+
+        <label>
+            <input type="radio" name="evaluacion" value="no"required>
+            No
+        </label>
+
+        <label>
+            <input type="radio" name="evaluacion" value="casi"required>
+            Casi siempre
+        </label>
+
+         <label>
+            <input type="radio" name="evaluacion" value="aveces"required>
+            A veces
+        </label>
+        <br><br>
+        
+         <p>10. En general, ¿qué tanto consideras que has aprendido en esta asignatura gracias al desempeño del docente? </p>
+            <br>
+
+        <label>
+            <input type="radio" name="ap" value="si"required>
+            Mucho
+        </label>
+
+        <label>
+            <input type="radio" name="ap" value="maso"required>
+            Lo esperado
+        </label>
+
+        <label>
+            <input type="radio" name="ap" value="poco"required>
+            Poco
+        </label>
+
+         <label>
+            <input type="radio" name="ap" value="no"required>
+            Muy poco o nada
+        </label>
+        <br><br>
+
+        <br><br>
+             <label for="pa1">¿Qué es lo que más te gusta de la forma de enseñar de este docente?</label>
+        <input type="text" id="pa1" name="pa1" required>
+
+        <br><br>
+             <label for="pa2">¿Qué aspectos consideras que este maestro debe mejorar?</label>
+        <input type="text" id="pa2" name="pa2" required>
+        <br><br>
+             <label for="pa3">¿Cómo describirías la relacion entre el maestro y los alumnos?</label>
+        <input type="text" id="pa3" name="pa3" required>
+        <br><br>
+             <label for="pa4">¿Qué actividad o clase de este docente te pareció más útil y por qué?</label>
+        <input type="text" id="pa4" name="pa4" required>
+        <br><br>
+             <label for="pa5">¿Qué sugerencias darias para hacer sus clases mas interesantes y efectivas?</label>
+        <input type="text" id="pa5" name="pa5" required>
+
+
+        <button type="submit">Enviar evaluación</button>
+    </form>
+    <script src="{{ url_for('static', filename='js/validacion.js') }}"></script>
+</body>
+</html>

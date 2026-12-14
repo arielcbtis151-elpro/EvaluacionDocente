@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Evaluaciones{% endblock %}
+{% block contenido %}
+<h1>Evaluaciones <span class="sub">({{ total }})</span></h1>
+
+<div class="tarjeta">
+    <form method="get" class="fila-form">
+        <select name="profesor">
+            <option value="">Todos los profesores</option>
+            {% for p in lista_prof %}
+                <option value="{{ p.id }}" {{ 'selected' if filtros.profesor == p.id|string }}>
+                    {{ p.nombre }} ({{ p.semestre }} · {{ p.carrera }})
+                </option>
+            {% endfor %}
+        </select>
+        <select name="semestre">
+            <option value="">Todos los semestres</option>
+            {% for s in carreras %}<option value="{{ s }}" {{ 'selected' if s == filtros.semestre }}>{{ s }}</option>{% endfor %}
+        </select>
+        <select name="carrera">
+            <option value="">Todas las carreras</option>
+            {% for c in todas %}<option value="{{ c }}" {{ 'selected' if c == filtros.carrera }}>{{ c }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-chico btn-claro" type="submit">Filtrar</button>
+    </form>
+
+    <div class="tabla-scroll">
+    <table>
+        <thead><tr><th>#</th><th>Fecha</th><th>Profesor</th><th>Semestre</th><th>Carrera</th><th></th></tr></thead>
+        <tbody>
+        {% for f in filas %}
+            <tr>
+                <td>{{ f.id }}</td>
+                <td>{{ f.fecha[:10] }}</td>
+                <td>{{ f.nombre }}</td>
+                <td>{{ f.semestre }}</td>
+                <td>{{ f.carrera }}</td>
+                <td><a href="{{ url_for('admin.evaluacion', eid=f.id) }}">Ver detalle</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">No hay evaluaciones.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <div class="paginacion">
+        {% if pagina > 1 %}
+            <a href="{{ url_for('admin.evaluaciones', pagina=pagina-1, **filtros) }}">← Anterior</a>
+        {% endif %}
+        <span>Página {{ pagina }} de {{ paginas }}</span>
+        {% if pagina < paginas %}
+            <a href="{{ url_for('admin.evaluaciones', pagina=pagina+1, **filtros) }}">Siguiente →</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="tarjeta zona-peligro">
+    <h2>Vaciar todas las evaluaciones</h2>
+    <p>Útil al terminar un periodo. Antes descarga el respaldo o el CSV desde el resumen.</p>
+    <form method="post" action="{{ url_for('admin.vaciar_evaluaciones') }}" class="fila-form"
+          onsubmit="return confirm('Se borrarán TODAS las evaluaciones. ¿Continuar?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="text" name="confirmacion" placeholder="Escribe BORRAR" autocomplete="off">
+        <button class="btn btn-chico btn-peligro" type="submit">Vaciar</button>
+    </form>
+</div>
+{% endblock %}

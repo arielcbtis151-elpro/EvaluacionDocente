@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Evaluación #{{ ev.id }}{% endblock %}
+{% block contenido %}
+<h1>Evaluación #{{ ev.id }}</h1>
+<p class="sub">{{ ev.nombre }} · {{ ev.semestre }} · {{ ev.carrera }} · {{ ev.fecha[:10] }}</p>
+
+<div class="tarjeta">
+    <table>
+        {% for titulo, valor in respuestas %}
+        <tr><th>{{ titulo }}</th><td>{{ valor }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="tarjeta">
+    {% for titulo, texto in comentarios %}
+        <h3>{{ titulo }}</h3>
+        <p>{{ texto }}</p>
+    {% endfor %}
+</div>
+
+<form method="post" action="{{ url_for('admin.eliminar_evaluacion', eid=ev.id) }}"
+      onsubmit="return confirm('¿Eliminar esta evaluación? No se puede deshacer.')">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="btn btn-peligro" type="submit">Eliminar evaluación</button>
+    <a href="{{ url_for('admin.evaluaciones') }}">← Volver a la lista</a>
+</form>
+{% endblock %}

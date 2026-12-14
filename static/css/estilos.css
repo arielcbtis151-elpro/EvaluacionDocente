@@ -1,0 +1,293 @@
+/* ==========================================================
+   Evaluación docente · CBTIS 151 (DGETI)
+   Coloca cbtis.png en la misma carpeta que este archivo.
+   ========================================================== */
+
+:root {
+  --guinda: #8e1b18;
+  --carmesi: #c4242a;
+  --rojo-brillante: #e3353a;
+  --vino: #4a1212;
+  --cobre: #e68a3e;
+  --dorado: #e5b85c;
+  --carbon: #1a1718;
+  --pizarra: #636569;
+  --plata: #aeb2b5;
+  --blanco: #ffffff;
+
+  --papel: #f6f4f3;        /* gris muy claro para el fondo de la tarjeta */
+  --linea: #dedbda;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem 4rem;
+  min-height: 100vh;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--carbon);
+  background: #4A1212
+}
+
+/* ---------- Encabezado con el escudo ---------- */
+
+h1 {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem 1.75rem 1.5rem 9.5rem;
+  position: relative;
+  min-height: 8.5rem;
+  display: flex;
+  align-items: center;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--blanco);
+  background: linear-gradient(110deg, var(--guinda) 0%, var(--carmesi) 100%);
+  border-radius: 14px 14px 0 0;
+  border-bottom: 5px solid var(--dorado);
+}
+
+h1::before {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  top: 50%;
+  width: 7rem;
+  height: 7rem;
+  transform: translateY(-50%);
+  background: var(--blanco) url("../imagenes/cbtis.png") center / 92% no-repeat;
+  border: 3px solid var(--dorado);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Tarjeta del formulario ---------- */
+
+/* ---------- Profesor a evaluar ---------- */
+
+.profesor-evaluado {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem 1.75rem 0;
+  background: var(--papel);
+}
+
+.profesor-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--blanco);
+  border: 1.5px solid var(--plata);
+  border-left: 4px solid var(--cobre);
+  border-radius: 8px;
+}
+
+.profesor-caja .etiqueta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--guinda);
+}
+
+.profesor-caja .nombre {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--carbon);
+}
+
+.profesor-caja .detalle {
+  font-size: 0.95rem;
+  color: var(--pizarra);
+}
+
+form {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 2.5rem;
+  background: var(--papel);
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Cada pregunta */
+form p {
+  margin: 0 0 0.75rem;
+  padding-left: 0.85rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--vino);
+  border-left: 4px solid var(--cobre);
+}
+
+/* ---------- Opciones (radio) como botones ---------- */
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.95rem;
+  color: var(--carbon);
+  background: var(--blanco);
+  border: 1.5px solid var(--plata);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+label:hover {
+  border-color: var(--carmesi);
+}
+
+input[type="radio"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--guinda);
+  cursor: pointer;
+}
+
+/* Opción seleccionada */
+label:has(input[type="radio"]:checked) {
+  color: var(--blanco);
+  background: var(--guinda);
+  border-color: var(--guinda);
+}
+
+label:has(input[type="radio"]:checked) input[type="radio"] {
+  accent-color: var(--dorado);
+}
+
+/* Foco con teclado */
+label:has(input[type="radio"]:focus-visible) {
+  outline: 3px solid var(--cobre);
+  outline-offset: 2px;
+}
+
+/* ---------- Preguntas abiertas ---------- */
+
+label[for] {
+  display: block;
+  margin: 0 0 0.4rem;
+  padding: 0 0 0 0.85rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--vino);
+  background: none;
+  border: 0;
+  border-left: 4px solid var(--cobre);
+  border-radius: 0;
+  cursor: default;
+}
+
+label[for]:hover {
+  border-color: var(--cobre);
+}
+
+input[type="text"] {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  color: var(--carbon);
+  background: var(--blanco);
+  border: 1.5px solid var(--plata);
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input[type="text"]::placeholder {
+  color: var(--pizarra);
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--carmesi);
+  box-shadow: 0 0 0 3px rgba(227, 53, 58, 0.25);
+}
+
+input[type="text"]:invalid:not(:placeholder-shown) {
+  border-color: var(--rojo-brillante);
+}
+
+/* ---------- Botón de envío (si agregas uno) ---------- */
+
+button,
+input[type="submit"] {
+  display: block;
+  margin: 2rem auto 0;
+  padding: 0.85rem 2.5rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--blanco);
+  background: linear-gradient(110deg, var(--guinda), var(--carmesi));
+  border: 2px solid var(--dorado);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+button:hover,
+input[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(142, 27, 24, 0.45);
+}
+
+button:focus-visible,
+input[type="submit"]:focus-visible {
+  outline: 3px solid var(--cobre);
+  outline-offset: 3px;
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 560px) {
+  body {
+    padding: 1rem 0.5rem 3rem;
+  }
+
+  h1 {
+    padding: 6.5rem 1.25rem 1.25rem;
+    min-height: 0;
+    justify-content: center;
+    text-align: center;
+  }
+
+  h1::before {
+    top: 1.25rem;
+    left: 50%;
+    width: 5rem;
+    height: 5rem;
+    transform: translateX(-50%);
+  }
+
+  form {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  label {
+    margin-right: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

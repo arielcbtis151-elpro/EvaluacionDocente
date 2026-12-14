@@ -1,0 +1,183 @@
+/* ==========================================================
+   Agradecimiento · CBTIS 151 (DGETI)
+   Mismo estilo que estilosseleccion.css
+   ========================================================== */
+
+:root {
+  --guinda: #8e1b18;
+  --carmesi: #c4242a;
+  --rojo-brillante: #e3353a;
+  --vino: #4a1212;
+  --cobre: #e68a3e;
+  --dorado: #e5b85c;
+  --carbon: #1a1718;
+  --pizarra: #636569;
+  --plata: #aeb2b5;
+  --blanco: #ffffff;
+  --papel: #f6f4f3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--carbon);
+  background: var(--vino);
+}
+
+/* ---------- Tarjeta con banda roja y escudo ---------- */
+
+.tarjeta {
+  width: 100%;
+  max-width: 480px;
+  padding: 0 1.75rem 2rem;
+  overflow: hidden;
+  text-align: center;
+  background: var(--papel);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(74, 18, 18, 0.3);
+}
+
+.tarjeta::before {
+  content: "";
+  display: block;
+  height: 9rem;
+  margin: 0 -1.75rem 2rem;
+  background:
+    url("../imagenes/cbtis.png") center / 6rem no-repeat,
+    radial-gradient(circle at center, var(--blanco) 0, var(--blanco) 4rem, transparent 4.1rem),
+    linear-gradient(110deg, var(--guinda) 0%, var(--carmesi) 100%);
+  border-bottom: 5px solid var(--dorado);
+}
+
+/* ---------- Contenido ---------- */
+
+.sello {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin: 0 auto 1.25rem;
+  color: var(--blanco);
+  background: linear-gradient(110deg, var(--guinda), var(--carmesi));
+  border: 3px solid var(--dorado);
+  border-radius: 50%;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: var(--vino);
+}
+
+.texto {
+  margin: 0 0 1.75rem;
+  color: var(--pizarra);
+}
+
+/* ---------- Profesor evaluado ---------- */
+
+.profesor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0 0 0.5rem;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  background: var(--blanco);
+  border: 1.5px solid var(--plata);
+  border-left: 4px solid var(--cobre);
+  border-radius: 8px;
+}
+
+.profesor .etiqueta {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--guinda);
+}
+
+.profesor .nombre {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--carbon);
+}
+
+.profesor .detalle {
+  font-size: 0.95rem;
+  color: var(--pizarra);
+}
+
+/* ---------- Botón ---------- */
+
+.boton {
+  display: inline-block;
+  margin: 2rem auto 0;
+  padding: 0.85rem 2.5rem;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--blanco);
+  background: linear-gradient(110deg, var(--guinda), var(--carmesi));
+  border: 2px solid var(--dorado);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.boton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(142, 27, 24, 0.45);
+}
+
+.boton:focus-visible {
+  outline: 3px solid var(--cobre);
+  outline-offset: 3px;
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 480px) {
+  body {
+    padding: 1rem 0.5rem;
+    align-items: flex-start;
+  }
+
+  .tarjeta {
+    padding: 0 1.1rem 1.5rem;
+  }
+
+  .tarjeta::before {
+    margin: 0 -1.1rem 1.5rem;
+    height: 8rem;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  .boton {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

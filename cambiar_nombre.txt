@@ -1,0 +1,4 @@
+Para cambiar el nombre de alguien que ya tiene evaluaciones:
+python cargar_seed.py renombrar "Prof. Ejemplo 1" "Prof. Juan Pérez" 3ro Programacion
+
+PEPPER; d78100be451aea1a8f038a7e35a8e6ec8edbcacdc161ab9c5ddca0e831039205

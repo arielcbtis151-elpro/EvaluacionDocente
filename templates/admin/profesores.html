@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Profesores{% endblock %}
+{% block contenido %}
+<h1>Profesores</h1>
+
+<div class="tarjeta">
+    <h2>Agregar profesor</h2>
+    <form method="post" action="{{ url_for('admin.agregar_profesor') }}" class="fila-form">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="text" name="nombre" placeholder="Nombre del profesor" maxlength="80" required>
+        <select name="semestre" id="nuevo-semestre">
+            {% for s in carreras %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+        <select name="carrera" id="nuevo-carrera"></select>
+        <button class="btn btn-chico" type="submit">Agregar</button>
+    </form>
+</div>
+
+<div class="tarjeta">
+    <form method="get" class="fila-form">
+        <select name="semestre">
+            <option value="">Todos los semestres</option>
+            {% for s in carreras %}<option value="{{ s }}" {{ 'selected' if s == sem }}>{{ s }}</option>{% endfor %}
+        </select>
+        <select name="carrera">
+            <option value="">Todas las carreras</option>
+            {% for c in todas %}<option value="{{ c }}" {{ 'selected' if c == car }}>{{ c }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-chico btn-claro" type="submit">Filtrar</button>
+    </form>
+
+    <div class="tabla-scroll">
+    <table>
+        <thead><tr><th>Nombre</th><th>Semestre</th><th>Carrera</th><th>Eval.</th><th></th></tr></thead>
+        <tbody>
+        {% for f in filas %}
+            <tr>
+                <td>
+                    <form method="post" action="{{ url_for('admin.editar_profesor', pid=f.id) }}" class="fila-form">
+                        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                        <input type="text" name="nombre" value="{{ f.nombre }}" maxlength="80" required>
+                        <button class="btn btn-chico btn-claro" type="submit">Guardar</button>
+                    </form>
+                </td>
+                <td>{{ f.semestre }}</td>
+                <td>{{ f.carrera }}</td>
+                <td><a href="{{ url_for('admin.resultados', pid=f.id) }}">{{ f.total }}</a></td>
+                <td>
+                    <form method="post" action="{{ url_for('admin.eliminar_profesor', pid=f.id) }}"
+                          onsubmit="return confirm('¿Eliminar a este profesor y sus {{ f.total }} evaluaciones? No se puede deshacer.')">
+                        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                        <button class="btn btn-chico btn-peligro" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">No hay profesores con ese filtro.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<script id="datos-carreras" type="application/json">{{ carreras|tojson }}</script>
+<script>
+    const mapaCarreras = JSON.parse(
+        document.getElementById("datos-carreras").textContent
+    );
+    const selSem = document.getElementById("nuevo-semestre");
+    const selCar = document.getElementById("nuevo-carrera");
+
+    function llenarCarreras() {
+        selCar.innerHTML = "";
+        (mapaCarreras[selSem.value] || []).forEach(function (c) {
+            const o = document.createElement("option");
+            o.value = o.textContent = c;
+            selCar.appendChild(o);
+        });
+    }
+    selSem.addEventListener("change", llenarCarreras);
+    llenarCarreras();
+</script>
+{% endblock %}

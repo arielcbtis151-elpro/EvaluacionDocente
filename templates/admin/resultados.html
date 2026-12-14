@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Resultados{% endblock %}
+{% block contenido %}
+<h1>{{ prof.nombre }}</h1>
+<p class="sub">{{ prof.semestre }} · {{ prof.carrera }} · {{ total }} evaluaciones</p>
+
+{% if total == 0 %}
+    <div class="tarjeta"><p>Todavía no hay evaluaciones para este profesor.</p></div>
+{% else %}
+    {% for titulo, barras in stats %}
+    <div class="tarjeta">
+        <h2>{{ titulo }}</h2>
+        {% for etiqueta, n, pct in barras %}
+        <div class="barra-fila">
+            <span class="et">{{ etiqueta }}</span>
+            <div class="pista"><div class="relleno" data-pct="{{ pct }}"></div></div>
+            <span class="num">{{ n }} ({{ pct }}%)</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <h2>Comentarios</h2>
+    {% for titulo, textos in comentarios %}
+    <div class="tarjeta">
+        <h3>{{ titulo }}</h3>
+        <ul class="comentarios">
+            {% for t in textos %}<li>{{ t }}</li>{% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<p><a href="{{ url_for('admin.panel') }}">← Volver al resumen</a></p>
+<script>
+    document.querySelectorAll(".relleno").forEach(function (barra) {
+        barra.style.width = barra.dataset.pct + "%";
+    });
+</script>
+{% endblock %}
